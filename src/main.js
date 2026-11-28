@@ -216,10 +216,10 @@ function updateCamera(dt) {
   const speedK = Math.min(1, Math.abs(car.v) / 80);
   camera.fov += (62 + speedK * 12 - camera.fov) * Math.min(1, dt * 2);
   if (mode === 'Hood') {
-    tmpV.set(0, 1.12, -0.25);
+    tmpV.set(0, 1.18, 0.95);
     car.root.localToWorld(tmpV);
     camera.position.copy(tmpV);
-    look.set(0, 1.0, 20); car.root.localToWorld(look);
+    look.set(0, 0.95, 25); car.root.localToWorld(look);
     camera.lookAt(look);
     camera.updateProjectionMatrix();
     return;
