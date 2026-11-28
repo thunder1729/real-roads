@@ -85,18 +85,27 @@ export class Car {
 
   autopilot(world, input) {
     const dir = Math.cos(this.yaw) >= 0 ? 1 : -1;
-    const L = 9 + Math.abs(this.v) * 0.8;
+    const speed = Math.abs(this.v);
+    const L = 5 + speed * 0.45;
     const f = world.roadFrame(this.z + dir * L);
     const off = -dir * world.hw * 0.45;
     const tx = f.x + f.cos * off, tz = f.z - f.sin * off;
     const desired = Math.atan2(tx - this.x, tz - this.z);
     const delta = wrap(desired - this.yaw);
     input.steer = clamp(-delta * 3, -1, 1);
-    const f2 = world.roadFrame(this.z + dir * (L + 60));
-    const bend = Math.abs(wrap(Math.atan2(f2.sin, f2.cos) - Math.atan2(f.sin, f.cos)));
-    const target = this.autoSpeed * clamp(1.15 - bend * 1.6, 0.45, 1);
+    // Slow for the sharpest bend within braking range: v = sqrt(latAcc / curvature).
+    const step = 6, range = 30 + speed * speed / 8;
+    let prev = Math.atan(world.roadSlope(this.z)), target = this.autoSpeed;
+    for (let s = step; s <= range; s += step) {
+      const z = this.z + dir * s, h = Math.atan(world.roadSlope(z));
+      const k = Math.abs(h - prev) / (step / Math.cos(h)) + 1e-4;
+      const vk = Math.sqrt(4 / k), dist = Math.max(0, s - 8);
+      target = Math.min(target, Math.sqrt(vk * vk + 2 * 5 * dist));
+      prev = h;
+    }
+    target = Math.max(target, 7);
     input.throttle = this.v < target ? clamp((target - this.v) * 0.3, 0.15, 1) : 0;
-    input.brake = this.v > target + 4 ? 0.4 : 0;
+    input.brake = this.v > target + 1.5 ? clamp((this.v - target) * 0.25, 0.2, 1) : 0;
   }
 
   update(dt, input, world) {
