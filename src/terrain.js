@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { hash2, rng } from './noise.js';
-import { getPropGeometry, propMaterial, buildingMaterial } from './props.js';
+import { getPropGeometry, propMaterial, buildingMaterial, REAL } from './props.js';
 import { makeGroundMaterial } from './ground.js';
 
 const TILE = 256;
 const BUILDING_COLORS = [0xb8ad9a, 0x8d7a66, 0x9a5a44, 0x7d8590, 0x5f6b78, 0xc8c2b4, 0x6e5a4a, 0xa69a88].map((c) => new THREE.Color(c));
+
+const WHITE = new THREE.Color(1, 1, 1);
 
 export class Terrain {
   constructor(scene, world, opts = {}) {
@@ -163,9 +165,10 @@ export class Terrain {
         cols.push(col.clone());
       }
       if (!mats.length) continue;
-      const geo = getPropGeometry(def.type);
-      const mesh = new THREE.InstancedMesh(geo, def.type === 'building' ? buildingMaterial : propMaterial, mats.length);
-      mats.forEach((m, i) => { mesh.setMatrixAt(i, m); mesh.setColorAt(i, cols[i]); });
+      const real = REAL[def.type];
+      const geo = real ? real.geo : getPropGeometry(def.type);
+      const mesh = new THREE.InstancedMesh(geo, real ? real.mat : def.type === 'building' ? buildingMaterial : propMaterial, mats.length);
+      mats.forEach((m, i) => { mesh.setMatrixAt(i, m); mesh.setColorAt(i, real ? cols[i].lerp(WHITE, 0.55) : cols[i]); });
       mesh.castShadow = def.type !== 'shrub' && def.type !== 'lupine';
       mesh.receiveShadow = true;
       mesh.computeBoundingSphere();

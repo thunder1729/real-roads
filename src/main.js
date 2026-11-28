@@ -8,7 +8,7 @@ import { Input } from './input.js';
 import { AudioEngine } from './audio.js';
 import { makeSky, PALETTES, makePhysicalSky, SKY_PARAMS } from './sky.js';
 import { setMaxAnisotropy } from './ground.js';
-import { buildingUniforms } from './props.js';
+import { buildingUniforms, loadRealProps } from './props.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
@@ -390,7 +390,7 @@ function frame() {
 // ---------- Boot ----------
 (async () => {
   try {
-    await car.load(`${import.meta.env.BASE_URL}models/car.glb`, (p) => ($('loadbar').style.width = `${Math.round(p * 100)}%`));
+    await Promise.all([car.load(`${import.meta.env.BASE_URL}models/car.glb`, (p) => ($('loadbar').style.width = `${Math.round(p * 100)}%`)), loadRealProps(import.meta.env.BASE_URL)]);
   } catch (e) {
     $('loadtext').textContent = 'Could not load the car model.';
     console.error(e);

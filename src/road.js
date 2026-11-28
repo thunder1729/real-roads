@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { getPropGeometry, propMaterial } from './props.js';
+import { getPropGeometry, propMaterial, REAL } from './props.js';
 import { rng } from './noise.js';
 import { tex, texAvg } from './ground.js';
 
@@ -248,7 +248,8 @@ export class Road {
           }
         }
       }
-      addInstanced(getPropGeometry(rs.type), propMaterial, items);
+      const real = REAL[rs.type];
+      addInstanced(real ? real.geo : getPropGeometry(rs.type), real ? real.mat : propMaterial, items);
       if (bulbs.length) {
         if (!this.bulbGeo) this.bulbGeo = new THREE.BoxGeometry(0.28, 0.06, 0.6);
         addInstanced(this.bulbGeo, this.bulbMat, bulbs, false);

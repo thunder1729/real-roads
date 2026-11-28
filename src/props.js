@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 function colored(geo, hex) {
@@ -133,3 +135,26 @@ buildingMaterial.onBeforeCompile = (shader) => {
       diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.08, 0.1, 0.13), vec3(0.35, 0.45, 0.55), (1.0 - uNight) * 0.6), win * 0.85);
       totalEmissiveRadiance += win * lit * uNight * vec3(1.0, 0.78, 0.45) * 1.4;`);
 };
+
+// Photoscanned CC0 models (Poly Haven) that replace procedural props once loaded.
+export const REAL = {};
+const REAL_SOURCES = { rock: 'boulder_01', boulder: 'namaqualand_boulder_02' };
+export async function loadRealProps(base) {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  await Promise.all(Object.entries(REAL_SOURCES).map(async ([type, file]) => {
+    try {
+      const gltf = await loader.loadAsync(`${base}models/props/${file}.glb`);
+      let mesh = null;
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+      const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
+      geo.computeBoundingBox();
+      const b = geo.boundingBox, size = b.getSize(new THREE.Vector3());
+      const s = 1 / Math.max(size.x, size.z);
+      geo.translate(-(b.min.x + b.max.x) / 2, -b.min.y - size.y * 0.12, -(b.min.z + b.max.z) / 2).scale(s, s, s);
+      const mat = mesh.material.clone();
+      mat.vertexColors = false;
+      REAL[type] = { geo, mat };
+    } catch (e) { console.warn('prop load failed', file, e); }
+  }));
+}
