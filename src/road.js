@@ -268,6 +268,7 @@ export class Road {
     this.chunks.clear();
     this.scene.remove(this.group);
     this.material.map.dispose();
+    this.material.normalMap.dispose();
     this.material.dispose();
     this.extraMat.dispose();
   }
