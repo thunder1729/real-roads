@@ -150,7 +150,6 @@ const sunDir = new THREE.Vector3(0, 1, 0);
 function nextFrame() { return new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); }
 
 async function startTrip(b, tKey) {
-  tripStarted = true;
   const fade = $('fade');
   fade.style.opacity = 1;
   $('loading').classList.remove('hidden');
@@ -178,6 +177,7 @@ async function startTrip(b, tKey) {
   camYaw = car.yaw;
   camPos.set(car.x - Math.sin(car.yaw) * 8, car.y + 3, car.z - Math.cos(car.yaw) * 8);
   playing = true;
+  tripStarted = true;
   if (menuDemo) { menuDemo = false; camMode = 0; autopilot = false; $('b-auto').classList.remove('on'); }
   setTimeout(() => (fade.style.opacity = 0), 50);
   toast(`${b.name} — ${TIMES[timeKey].label}`);
