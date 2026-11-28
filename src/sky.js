@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { Sky } from 'three/examples/jsm/objects/Sky.js';
 
 export const PALETTES = {
   day: { top: 0x2f6fc4, horizon: 0xbfd8ec, sun: 0xfff4e0, sunI: 3.0, elev: 55, az: 30, hemiSky: 0xbfd8ff, hemiGround: 0x6b5a45, hemiI: 1.1, fog: [80, 1500], exposure: 0.95, stars: 0 },
@@ -46,4 +47,18 @@ export function makeSky() {
   mesh.frustumCulled = false;
   mesh.renderOrder = -1;
   return { mesh, uniforms };
+}
+
+// Physically based (Preetham) sky for daylight palettes.
+export const SKY_PARAMS = {
+  day: { turbidity: 2.2, rayleigh: 1.1, mieCoefficient: 0.004, mieDirectionalG: 0.82 },
+  golden: { turbidity: 4.5, rayleigh: 2.2, mieCoefficient: 0.006, mieDirectionalG: 0.9 },
+};
+export function makePhysicalSky() {
+  const s = new Sky();
+  s.scale.setScalar(4400);
+  s.frustumCulled = false;
+  s.renderOrder = -1;
+  s.material.depthWrite = false;
+  return s;
 }
