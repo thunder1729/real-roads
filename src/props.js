@@ -56,7 +56,7 @@ function olive() {
   parts.push(colored(jitter(new THREE.IcosahedronGeometry(0.42, 1).scale(1, 0.75, 1).translate(0, 0.65, 0), 0.12, 3), 0xffffff));
   return mergeGeometries(parts);
 }
-function shrub() { return colored(jitter(new THREE.IcosahedronGeometry(0.5, 1).scale(1, 0.6, 1).translate(0, 0.2, 0), 0.18, 5), 0xffffff); }
+function shrub() { return colored(jitter(new THREE.IcosahedronGeometry(0.5, 2).scale(1, 0.6, 1).translate(0, 0.2, 0), 0.18, 5), 0xffffff); }
 function rock() { return colored(jitter(new THREE.DodecahedronGeometry(0.5, 1).scale(1, 0.6, 0.8).translate(0, 0.15, 0), 0.25, 11), 0xffffff); }
 function lupine() {
   const parts = [];

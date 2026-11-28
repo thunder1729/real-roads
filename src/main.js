@@ -49,7 +49,7 @@ let envRT = null;
 
 // Water with analytic wave normals.
 const waterUniforms = { uTime: { value: 0 } };
-const waterMat = new THREE.MeshStandardMaterial({ color: 0x1d5f80, roughness: 0.08, metalness: 0.05, transparent: true, opacity: 0.9 });
+const waterMat = new THREE.MeshStandardMaterial({ color: 0x1d5f80, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.9, envMapIntensity: 0.55 });
 waterMat.onBeforeCompile = (s) => {
   s.uniforms.uTime = waterUniforms.uTime;
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos;')

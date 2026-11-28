@@ -51,8 +51,8 @@ export function makeSky() {
 
 // Physically based (Preetham) sky for daylight palettes.
 export const SKY_PARAMS = {
-  day: { turbidity: 2.2, rayleigh: 1.1, mieCoefficient: 0.004, mieDirectionalG: 0.82 },
-  golden: { turbidity: 4.5, rayleigh: 2.2, mieCoefficient: 0.006, mieDirectionalG: 0.9 },
+  day: { turbidity: 2.2, rayleigh: 1.1, mieCoefficient: 0.004, mieDirectionalG: 0.82, uGain: 0.62 },
+  golden: { turbidity: 4.5, rayleigh: 2.2, mieCoefficient: 0.006, mieDirectionalG: 0.9, uGain: 0.5 },
 };
 export function makePhysicalSky() {
   const s = new Sky();
@@ -60,5 +60,7 @@ export function makePhysicalSky() {
   s.frustumCulled = false;
   s.renderOrder = -1;
   s.material.depthWrite = false;
+  s.material.uniforms.uGain = { value: 1 };
+  s.material.fragmentShader = 'uniform float uGain;\n' + s.material.fragmentShader.replace('gl_FragColor = vec4( retColor, 1.0 );', 'gl_FragColor = vec4( retColor * uGain, 1.0 );');
   return s;
 }
