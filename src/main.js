@@ -83,7 +83,12 @@ let biome = BIOMES[0], timeKey = biome.time, selected = BIOMES[0];
 let menuDemo = false;
 const demoInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };
 let playing = false, autopilot = false, camMode = 0, units = 'kmh', hideUI = false;
-let quality = localStorage.getItem('rr-quality') || 'high';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } },
+};
+const savedQuality = store.get('rr-quality');
+let quality = savedQuality || 'high';
 function applyQuality() {
   const hi = quality === 'high';
   renderer.setPixelRatio(hi ? Math.min(window.devicePixelRatio, 1.5) : Math.min(window.devicePixelRatio, 1) * 0.8);
@@ -91,10 +96,9 @@ function applyQuality() {
   sun.castShadow = hi;
   if (terrain) { terrain.radius = hi ? 5 : 4; terrain.propRadius = hi ? 2 : 1; }
   $('b-quality').textContent = hi ? 'High quality' : 'Low quality';
-  localStorage.setItem('rr-quality', quality);
 }
-function toggleQuality() { quality = quality === 'high' ? 'low' : 'high'; applyQuality(); toast(`Graphics: ${quality}`); }
-let fpsAcc = 0, fpsFrames = 0, fpsChecked = !!localStorage.getItem('rr-quality');
+function toggleQuality() { quality = quality === 'high' ? 'low' : 'high'; fpsChecked = true; store.set('rr-quality', quality); applyQuality(); toast(`Graphics: ${quality}`); }
+let fpsAcc = 0, fpsFrames = 0, fpsChecked = !!savedQuality;
 const CAM_MODES = ['Chase', 'Far chase', 'Hood', 'Cinematic', 'Drone'];
 const TIME_ORDER = ['day', 'golden', 'overcast', 'night'];
 
@@ -336,7 +340,11 @@ function frame() {
       audio.update(car.v, st.throttle);
       if (!fpsChecked) {
         fpsAcc += dt; fpsFrames++;
-        if (fpsAcc > 6) { fpsChecked = true; if (fpsFrames / fpsAcc < 28 && quality === 'high') { quality = 'low'; applyQuality(); toast('Switched to low graphics for smoother driving (Q to change)'); } }
+        if (fpsAcc > 6) {
+          fpsChecked = true;
+          if (fpsFrames / fpsAcc < 28 && quality === 'high') { quality = 'low'; applyQuality(); toast('Switched to low graphics for smoother driving (Q to change)'); }
+          store.set('rr-quality', quality);
+        }
       }
     } else {
       if (menuDemo) { car.autopilot(world, demoInput); if (car.update(dt, demoInput, world) === 'drown') car.place(world, car.z); }
