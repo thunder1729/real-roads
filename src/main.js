@@ -82,7 +82,7 @@ let world = null, terrain = null, road = null;
 let biome = BIOMES[0], timeKey = biome.time, selected = BIOMES[0];
 let menuDemo = false;
 const demoInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };
-let playing = false, autopilot = false, camMode = 0, units = 'kmh', hideUI = false;
+let tripStarted = false, playing = false, autopilot = false, camMode = 0, units = 'kmh', hideUI = false;
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } },
@@ -150,6 +150,7 @@ const sunDir = new THREE.Vector3(0, 1, 0);
 function nextFrame() { return new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); }
 
 async function startTrip(b, tKey) {
+  tripStarted = true;
   const fade = $('fade');
   fade.style.opacity = 1;
   $('loading').classList.remove('hidden');
@@ -284,8 +285,8 @@ function openMenu() {
   playing = false;
   selected = biome; menuTime = timeKey;
   buildMenu();
-  $('resume').classList.toggle('hidden', !world);
-  $('drive').textContent = world ? 'Drive here' : 'Start driving';
+  $('resume').classList.toggle('hidden', !tripStarted);
+  $('drive').textContent = tripStarted ? 'Drive here' : 'Start driving';
   $('menu').classList.remove('hidden');
 }
 
@@ -296,7 +297,7 @@ function toggleSound() { audio.setMuted(!audio.muted); $('b-sound').classList.to
 function toggleFull() { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); }
 function toggleHide() { hideUI = !hideUI; $('hud').classList.toggle('hidden', hideUI || !playing); }
 
-input.on('escape', () => (playing ? openMenu() : world && ($('menu').classList.add('hidden'), (playing = true))));
+input.on('escape', () => (playing ? openMenu() : tripStarted && ($('menu').classList.add('hidden'), (playing = true))));
 input.on('p', () => playing && toggleAuto());
 input.on('c', () => playing && cycleCam());
 input.on('t', () => playing && cycleTime());
