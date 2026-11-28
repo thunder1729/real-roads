@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { tex, texAvg } from './ground.js';
 
 function colored(geo, hex) {
   geo = geo.index ? geo.toNonIndexed() : geo;
@@ -102,14 +103,51 @@ function building() {
 export const PROP_GEOMETRY = {};
 const builders = { pine, fir, cypress, olive, shrub, rock, lupine, palm, house, streetlight, building };
 export function getPropGeometry(type) {
-  if (!PROP_GEOMETRY[type]) PROP_GEOMETRY[type] = builders[type]();
+  if (!PROP_GEOMETRY[type]) {
+    let g = builders[type]();
+    if (type !== 'building' && type !== 'house' && type !== 'streetlight') {
+      // Smooth normals so foliage reads as rounded masses rather than facets.
+      g.deleteAttribute('normal');
+      g = mergeVertices(g, 0.02);
+      g.computeVertexNormals();
+    }
+    PROP_GEOMETRY[type] = g;
+  }
   return PROP_GEOMETRY[type];
 }
 
 // Heights relative to footprint scale: building handled separately.
 export const PROP_ASPECT = { pine: 1, fir: 1, cypress: 1, olive: 1, shrub: 1, rock: 1, lupine: 1, palm: 1, house: 1, streetlight: 1 };
 
-export const propMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, metalness: 0 });
+export const propMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+// Triplanar photo detail (leaf litter / bark) over the procedural vertex colours.
+const propDetail = { tDet: { value: tex('forest_floor') }, nDet: { value: tex('forest_floor', 'nor') }, aDet: { value: texAvg('forest_floor') } };
+propMaterial.onBeforeCompile = (s) => {
+  Object.assign(s.uniforms, propDetail);
+  s.vertexShader = s.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vPW; varying vec3 vPN;')
+    .replace('#include <begin_vertex>', `#include <begin_vertex>
+      vec4 pw = vec4(transformed, 1.0); vec3 pn = objectNormal;
+      #ifdef USE_INSTANCING
+        pw = instanceMatrix * pw; pn = mat3(instanceMatrix) * pn;
+      #endif
+      vPW = (modelMatrix * pw).xyz; vPN = normalize(mat3(modelMatrix) * pn);`);
+  s.fragmentShader = s.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vPW; varying vec3 vPN; uniform sampler2D tDet, nDet; uniform vec3 aDet;')
+    .replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 pn = normalize(vPN); vec3 tw = pow(abs(pn), vec3(4.0)); tw /= tw.x + tw.y + tw.z;
+      vec3 q = vPW / 1.6;
+      vec3 det = texture2D(tDet, q.zy).rgb * tw.x + texture2D(tDet, q.xz).rgb * tw.y + texture2D(tDet, q.xy).rgb * tw.z;
+      float fadeD = smoothstep(150.0, 400.0, distance(vPW, cameraPosition));
+      diffuseColor.rgb *= mix(clamp(det / aDet, 0.2, 2.2), vec3(1.0), fadeD);`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      {
+        vec3 pn2 = normalize(vPN); vec3 w2 = pow(abs(pn2), vec3(4.0)); w2 /= w2.x + w2.y + w2.z; vec3 q2 = vPW / 1.6;
+        vec3 a = texture2D(nDet, q2.zy).xyz * 2.0 - 1.0, b = texture2D(nDet, q2.xz).xyz * 2.0 - 1.0, c = texture2D(nDet, q2.xy).xyz * 2.0 - 1.0;
+        vec3 nb = normalize(vec3(pn2.x, pn2.y + a.y, pn2.z + a.x) * w2.x + vec3(pn2.x + b.x, pn2.y, pn2.z - b.y) * w2.y + vec3(pn2.x + c.x, pn2.y + c.y, pn2.z) * w2.z);
+        normal = normalize((viewMatrix * vec4(nb, 0.0)).xyz);
+      }`);
+};
 
 // Buildings: procedural windows computed in-shader from object-space coordinates.
 export const buildingUniforms = { uNight: { value: 0 } };
