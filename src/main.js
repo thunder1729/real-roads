@@ -6,12 +6,14 @@ import { Road } from './road.js';
 import { Car } from './car.js';
 import { Input } from './input.js';
 import { AudioEngine } from './audio.js';
-import { makeSky, PALETTES } from './sky.js';
+import { makeSky, PALETTES, makePhysicalSky, SKY_PARAMS } from './sky.js';
+import { setMaxAnisotropy } from './ground.js';
 import { buildingUniforms } from './props.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+setMaxAnisotropy(renderer.capabilities.getMaxAnisotropy());
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -37,6 +39,11 @@ scene.add(sky.mesh);
 const envScene = new THREE.Scene();
 const envSky = new THREE.Mesh(sky.mesh.geometry, sky.mesh.material);
 envScene.add(envSky);
+const pSky = makePhysicalSky();
+scene.add(pSky);
+const envPSky = new THREE.Mesh(pSky.geometry, pSky.material);
+envPSky.scale.setScalar(4400);
+envScene.add(envPSky);
 const pmrem = new THREE.PMREMGenerator(renderer);
 let envRT = null;
 
@@ -117,6 +124,13 @@ function applyTime() {
   const el = THREE.MathUtils.degToRad(pal.elev), az = THREE.MathUtils.degToRad(pal.az);
   const dir = new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
   sky.uniforms.uSunDir.value.copy(dir);
+  const sp = SKY_PARAMS[timeKey];
+  pSky.visible = envPSky.visible = !!sp;
+  sky.mesh.visible = envSky.visible = !sp;
+  if (sp) {
+    for (const k in sp) pSky.material.uniforms[k].value = sp[k];
+    pSky.material.uniforms.sunPosition.value.copy(dir);
+  }
   sunDir.copy(dir);
   sun.color.set(pal.sun);
   sun.intensity = pal.sunI;
@@ -355,6 +369,7 @@ function frame() {
     road.update(car.z, 2);
     updateCamera(dt);
     sky.mesh.position.copy(camera.position);
+    pSky.position.copy(camera.position);
     water.position.x = Math.round(car.x / 100) * 100;
     water.position.z = Math.round(car.z / 100) * 100;
     sun.position.set(car.x, car.y, car.z).addScaledVector(sunDir, 300);

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { getPropGeometry, propMaterial } from './props.js';
 import { rng } from './noise.js';
+import { tex, texAvg } from './ground.js';
 
 const CHUNK = 128;
 const STEP = 2;
@@ -54,9 +55,18 @@ export class Road {
     scene.add(this.group);
     this.chunks = new Map();
     this.arc = new Map([[0, 0]]);
-    const tex = makeRoadTexture(world.biome.road.line, world.hw);
-    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    this.material = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.82, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const roadTex = makeRoadTexture(world.biome.road.line, world.hw);
+    roadTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    const nor = tex('asphalt_02', 'nor').clone();
+    nor.repeat.set(world.hw * 2 / 3.5, TEX_LEN / 3.5);
+    this.material = new THREE.MeshStandardMaterial({ map: roadTex, normalMap: nor, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.88, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const asph = { tAsph: { value: tex('asphalt_02') }, aAsph: { value: texAvg('asphalt_02') }, uRep: { value: new THREE.Vector2(world.hw * 2 / 3.5, TEX_LEN / 3.5) } };
+    this.material.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, asph);
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D tAsph; uniform vec3 aAsph; uniform vec2 uRep;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= clamp(texture2D(tAsph, vMapUv * uRep).rgb / aAsph, 0.0, 2.0);');
+    };
     this.extraMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.2, side: THREE.DoubleSide });
     this.bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff1c9 });
     this.range = 1400;

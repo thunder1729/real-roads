@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { hash2, rng } from './noise.js';
 import { getPropGeometry, propMaterial, buildingMaterial } from './props.js';
+import { makeGroundMaterial } from './ground.js';
 
 const TILE = 256;
 const BUILDING_COLORS = [0xb8ad9a, 0x8d7a66, 0x9a5a44, 0x7d8590, 0x5f6b78, 0xc8c2b4, 0x6e5a4a, 0xa69a88].map((c) => new THREE.Color(c));
@@ -14,7 +15,7 @@ export class Terrain {
     this.tiles = new Map();
     this.radius = opts.radius ?? 5;
     this.propRadius = opts.propRadius ?? 2;
-    this.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
+    this.material = makeGroundMaterial(world.biome);
     this.queue = [];
     this.tmpColor = new THREE.Color();
   }
@@ -179,6 +180,7 @@ export class Terrain {
     if (t.props) this.disposeProps(t.props);
   }
   dispose() {
+    this.material.dispose();
     for (const t of this.tiles.values()) this.disposeTile(t);
     this.tiles.clear();
     this.scene.remove(this.group);

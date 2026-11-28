@@ -30,6 +30,7 @@ export const BIOMES = [
   {
     id: 'bigsur',
     name: 'Big Sur',
+    ground: { flat: 'withered_grass', steep: 'cliff_side', scale: 5 },
     region: 'California, USA',
     tagline: 'Hairpin cliffs above the Pacific on Highway 1.',
     card: ['#f7a35c', '#f3c98b', '#4d7fa3', '#b59a5a'],
@@ -69,6 +70,7 @@ export const BIOMES = [
   {
     id: 'nyc',
     name: 'New York City',
+    ground: { flat: 'concrete_pavement', steep: 'concrete_pavement', scale: 4, raw: 0.5 },
     region: 'New York, USA',
     tagline: 'Cruise endless avenues through a canyon of skyscrapers.',
     card: ['#8fb3d9', '#d8e3ee', '#5a5f6b', '#c9b48a'],
@@ -90,6 +92,7 @@ export const BIOMES = [
   {
     id: 'utah',
     name: 'Utah Desert',
+    ground: { flat: 'red_sand', steep: 'cliff_side', scale: 7 },
     region: 'Monument Valley, Utah',
     tagline: 'Endless straights between towering red mesas.',
     card: ['#3f8fd8', '#a9d2f0', '#c9733f', '#a2482a'],
@@ -125,6 +128,7 @@ export const BIOMES = [
   {
     id: 'alps',
     name: 'Swiss Alps',
+    ground: { flat: 'leafy_grass', steep: 'cliff_side', snow: 'snow_02', scale: 5 },
     region: 'Grisons, Switzerland',
     tagline: 'Twisting mountain passes under snowy peaks.',
     card: ['#5aa0e6', '#cfe6fb', '#f4f7fb', '#4d7a2c'],
@@ -154,6 +158,7 @@ export const BIOMES = [
   {
     id: 'pnw',
     name: 'Pacific Northwest',
+    ground: { flat: 'forest_floor', steep: 'aerial_rocks_02', scale: 4 },
     region: 'Olympic Peninsula, Washington',
     tagline: 'Misty roads through towering old-growth firs.',
     card: ['#8ea3a8', '#cdd6d4', '#2f4d1e', '#4d4430'],
@@ -179,6 +184,7 @@ export const BIOMES = [
   {
     id: 'iceland',
     name: 'Iceland Ring Road',
+    ground: { flat: 'aerial_rocks_02', steep: 'cliff_side', snow: 'snow_02', scale: 6 },
     region: 'South Coast, Iceland',
     tagline: 'Moss-covered lava fields, black sand and glaciers.',
     card: ['#9fb1bd', '#e4e8ea', '#6f8240', '#26262a'],
@@ -214,6 +220,7 @@ export const BIOMES = [
   {
     id: 'tuscany',
     name: 'Tuscany',
+    ground: { flat: 'leafy_grass', steep: 'dry_ground_01', scale: 5 },
     region: "Val d'Orcia, Italy",
     tagline: 'Rolling golden hills lined with cypress trees.',
     card: ['#f2b56b', '#f8dfb0', '#8ea04a', '#d6b35f'],
@@ -240,6 +247,7 @@ export const BIOMES = [
   {
     id: 'keys',
     name: 'Florida Keys',
+    ground: { flat: 'coast_sand_01', steep: 'coast_sand_01', scale: 4 },
     region: 'Overseas Highway, Florida',
     tagline: 'Island-hop on bridges over turquoise water.',
     card: ['#3fb6e8', '#bfeaf7', '#7fd3c4', '#f0e2c0'],
