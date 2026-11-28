@@ -334,7 +334,7 @@ function frame() {
   if (world) {
     if (playing) {
       const st = input.read();
-      if (autopilot && (st.brake || st.steer)) toggleAuto();
+      if (autopilot && (st.brake || st.steer || st.handbrake)) toggleAuto();
       if (autopilot) car.autopilot(world, st);
       const res = car.update(dt, st, world);
       if (res === 'drown') respawn();
