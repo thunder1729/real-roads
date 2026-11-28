@@ -31,7 +31,8 @@ export class Input {
     let throttle = k.has('w') || k.has('arrowup') || t.gas ? 1 : 0;
     let brake = k.has('s') || k.has('arrowdown') || t.brake ? 1 : 0;
     let steer = (k.has('d') || k.has('arrowright') || t.right ? 1 : 0) - (k.has('a') || k.has('arrowleft') || t.left ? 1 : 0);
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    let pads = [];
+    try { pads = navigator.getGamepads?.() || []; } catch { /* gamepad access blocked */ }
     for (const p of pads) {
       if (!p) continue;
       const ax = p.axes[0] || 0;
