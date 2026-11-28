@@ -55,7 +55,7 @@ vec3 gN; float gRock; float gSnowW;
 // Two scales per texture hide tiling; triplanar projection for cliffs.
 vec4 sampleTop(sampler2D t, vec2 p) { return mix(texture2D(t, p / uScale), texture2D(t, p / (uScale * 4.37) + 0.31), 0.35); }
 vec4 sampleTri(sampler2D t, vec3 p, vec3 w) {
-  return texture2D(t, p.zy / (uScale * 2.0)) * w.x + texture2D(t, p.xz / (uScale * 2.0)) * w.y + texture2D(t, p.xy / (uScale * 2.0)) * w.z;
+  return texture2D(t, p.zy / (uScale * 3.5)) * w.x + texture2D(t, p.xz / (uScale * 3.5)) * w.y + texture2D(t, p.xy / (uScale * 3.5)) * w.z;
 }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {
@@ -74,9 +74,9 @@ vec4 sampleTri(sampler2D t, vec3 p, vec3 w) {
   diffuseColor.rgb = mix(mix(macro * clamp(detail, 0.0, 2.5), raw * (0.6 + 0.8 * macro / max(vec3(0.05), (aFlat + aSteep) * 0.5)) * 0.5 + raw * 0.5, uRaw), macro, fade);
   vec3 tnF = sampleTop(nFlat, vWPos.xz).xyz * 2.0 - 1.0;
   vec3 tnS = sampleTop(nSnow, vWPos.xz).xyz * 2.0 - 1.0;
-  vec3 tnRx = texture2D(nSteep, vWPos.zy / (uScale * 2.0)).xyz * 2.0 - 1.0;
-  vec3 tnRy = texture2D(nSteep, vWPos.xz / (uScale * 2.0)).xyz * 2.0 - 1.0;
-  vec3 tnRz = texture2D(nSteep, vWPos.xy / (uScale * 2.0)).xyz * 2.0 - 1.0;
+  vec3 tnRx = texture2D(nSteep, vWPos.zy / (uScale * 3.5)).xyz * 2.0 - 1.0;
+  vec3 tnRy = texture2D(nSteep, vWPos.xz / (uScale * 3.5)).xyz * 2.0 - 1.0;
+  vec3 tnRz = texture2D(nSteep, vWPos.xy / (uScale * 3.5)).xyz * 2.0 - 1.0;
   vec3 top = normalize(vec3(n.x + tnF.x * grassW + tnS.x * gSnowW, n.y, n.z - tnF.y * grassW - tnS.y * gSnowW));
   vec3 rx = vec3(n.x, n.y + tnRx.y, n.z + tnRx.x), ry = vec3(n.x + tnRy.x, n.y, n.z - tnRy.y), rz = vec3(n.x + tnRz.x, n.y + tnRz.y, n.z);
   vec3 rock = normalize(rx * w.x + ry * w.y + rz * w.z);
