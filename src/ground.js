@@ -16,15 +16,15 @@ function measure(name, img) {
   avg.get(name).set(lin(r), lin(gg), lin(b));
 }
 
-export function tex(name, kind = 'diff') {
+export function tex(name, kind = 'diff', shared = true) {
   const key = `${name}_${kind}`;
-  if (cache.has(key)) return cache.get(key);
+  if (shared && cache.has(key)) return cache.get(key);
   if (kind === 'diff') avg.set(name, new THREE.Vector3(0.3, 0.3, 0.3));
   const t = loader.load(`./textures/${key}.webp`, (t) => { if (kind === 'diff') measure(name, t.image); });
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = kind === 'diff' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = maxAniso;
-  cache.set(key, t);
+  if (shared) cache.set(key, t);
   return t;
 }
 export const texAvg = (name) => { tex(name); return avg.get(name); };

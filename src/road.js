@@ -57,7 +57,7 @@ export class Road {
     this.arc = new Map([[0, 0]]);
     const roadTex = makeRoadTexture(world.biome.road.line, world.hw);
     roadTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    const nor = tex('asphalt_02', 'nor').clone();
+    const nor = tex('asphalt_02', 'nor', false);
     nor.repeat.set(world.hw * 2 / 3.5, TEX_LEN / 3.5);
     this.material = new THREE.MeshStandardMaterial({ map: roadTex, normalMap: nor, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.88, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     const asph = { tAsph: { value: tex('asphalt_02') }, aAsph: { value: texAvg('asphalt_02') }, uRep: { value: new THREE.Vector2(world.hw * 2 / 3.5, TEX_LEN / 3.5) } };

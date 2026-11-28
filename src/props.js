@@ -33,18 +33,38 @@ function jitter(geo, amt, seed = 1) {
 
 const TRUNK = 0x6b4f35;
 
-function pine() {
-  const parts = [colored(new THREE.CylinderGeometry(0.03, 0.05, 0.3, 5).translate(0, 0.15, 0), TRUNK)];
-  const tiers = [[0.32, 0.45, 0.2], [0.26, 0.38, 0.45], [0.18, 0.3, 0.68]];
-  for (const [r, h, y] of tiers) parts.push(colored(new THREE.ConeGeometry(r, h, 7).translate(0, y + h / 2, 0), 0xffffff));
-  return mergeGeometries(parts);
+// Conifer built from drooping, jagged branch whorls (reads as a real spruce/fir silhouette).
+function conifer(tiers, width, trunkH, seed) {
+  let sd = seed;
+  const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const pos = [], col = [], idx = [];
+  const add = (x, y, z, c) => { pos.push(x, y, z); col.push(c, c * 1.04, c * 0.95); return pos.length / 3 - 1; };
+  for (let k = 0; k < tiers; k++) {
+    const t = k / (tiers - 1);
+    const y = trunkH + (1 - trunkH) * Math.pow(t, 0.9);
+    const rad = width * Math.pow(1 - t, 0.85) * (0.85 + r() * 0.3) + 0.015;
+    const n = 9, rot = r() * 6.28;
+    const top = add(0, y + 0.06 + (1 - t) * 0.04, 0, 0.55);
+    const ring = [];
+    for (let i = 0; i < n * 2; i++) {
+      const a = rot + (i / (n * 2)) * Math.PI * 2;
+      const tip = i % 2 === 0, rr = rad * (tip ? 0.9 + r() * 0.25 : 0.45);
+      ring.push(add(Math.sin(a) * rr, y - (tip ? rad * 0.55 : rad * 0.2), Math.cos(a) * rr, tip ? 1.0 : 0.7));
+    }
+    for (let i = 0; i < ring.length; i++) idx.push(top, ring[i], ring[(i + 1) % ring.length]);
+    const under = add(0, y - rad * 0.3, 0, 0.35);
+    for (let i = 0; i < ring.length; i++) idx.push(under, ring[(i + 1) % ring.length], ring[i]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  const trunk = colored(new THREE.CylinderGeometry(0.012, 0.035, trunkH + 0.3, 6).translate(0, (trunkH + 0.3) / 2, 0), TRUNK);
+  return mergeGeometries([trunk, g.toNonIndexed()]);
 }
-function fir() {
-  const parts = [colored(new THREE.CylinderGeometry(0.015, 0.03, 0.35, 5).translate(0, 0.175, 0), TRUNK)];
-  parts.push(colored(new THREE.ConeGeometry(0.16, 0.8, 7).translate(0, 0.6, 0), 0xffffff));
-  parts.push(colored(new THREE.ConeGeometry(0.12, 0.5, 7).translate(0, 0.62, 0).rotateY(0.4), 0xe6eee0));
-  return mergeGeometries(parts);
-}
+function pine() { return conifer(9, 0.34, 0.22, 3); }
+function fir() { return conifer(13, 0.19, 0.12, 7); }
 function cypress() {
   const parts = [colored(new THREE.CylinderGeometry(0.02, 0.03, 0.12, 5).translate(0, 0.06, 0), TRUNK)];
   const body = new THREE.SphereGeometry(0.5, 8, 6).scale(0.14, 0.95, 0.14).translate(0, 0.53, 0);
@@ -53,7 +73,8 @@ function cypress() {
 }
 function olive() {
   const parts = [colored(new THREE.CylinderGeometry(0.05, 0.08, 0.45, 5).translate(0, 0.22, 0), TRUNK)];
-  parts.push(colored(jitter(new THREE.IcosahedronGeometry(0.42, 1).scale(1, 0.75, 1).translate(0, 0.65, 0), 0.12, 3), 0xffffff));
+  const lobes = [[0, 0.68, 0, 0.3], [0.22, 0.6, 0.08, 0.22], [-0.2, 0.62, -0.1, 0.24], [0.05, 0.62, 0.24, 0.2], [-0.06, 0.6, -0.25, 0.2], [0.1, 0.84, -0.05, 0.2]];
+  lobes.forEach(([x, y, z, rr], i) => parts.push(colored(jitter(new THREE.IcosahedronGeometry(rr, 2).scale(1, 0.8, 1).translate(x, y, z), rr * 0.25, 3 + i), i % 2 ? 0xe8f0e0 : 0xffffff)));
   return mergeGeometries(parts);
 }
 function shrub() { return colored(jitter(new THREE.IcosahedronGeometry(0.5, 2).scale(1, 0.6, 1).translate(0, 0.2, 0), 0.18, 5), 0xffffff); }
@@ -105,7 +126,7 @@ const builders = { pine, fir, cypress, olive, shrub, rock, lupine, palm, house, 
 export function getPropGeometry(type) {
   if (!PROP_GEOMETRY[type]) {
     let g = builders[type]();
-    if (type !== 'building' && type !== 'house' && type !== 'streetlight') {
+    if (!['building', 'house', 'streetlight', 'pine', 'fir'].includes(type)) {
       // Smooth normals so foliage reads as rounded masses rather than facets.
       g.deleteAttribute('normal');
       g = mergeVertices(g, 0.02);
@@ -139,7 +160,7 @@ propMaterial.onBeforeCompile = (s) => {
       vec3 q = vPW / 1.6;
       vec3 det = texture2D(tDet, q.zy).rgb * tw.x + texture2D(tDet, q.xz).rgb * tw.y + texture2D(tDet, q.xy).rgb * tw.z;
       float fadeD = smoothstep(150.0, 400.0, distance(vPW, cameraPosition));
-      diffuseColor.rgb *= mix(clamp(det / aDet, 0.2, 2.2), vec3(1.0), fadeD);`)
+      diffuseColor.rgb *= mix(mix(vec3(1.0), clamp(det / aDet, 0.3, 1.8), 0.7) * 0.85, vec3(1.0), fadeD);`)
     .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       {
         vec3 pn2 = normalize(vPN); vec3 w2 = pow(abs(pn2), vec3(4.0)); w2 /= w2.x + w2.y + w2.z; vec3 q2 = vPW / 1.6;

@@ -156,7 +156,7 @@ function applyTime() {
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, 0, 0.1, 10000);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = night ? 0.25 : sp ? 1 / sp.uGain : 1;
+  scene.environmentIntensity = night ? 0.25 : sp ? 1.1 : 1;
 }
 const sunDir = new THREE.Vector3(0, 1, 0);
 
