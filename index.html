@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Real Roads — endless drives through real places</title>
+    <meta name="description" content="An endless, relaxing driving game through places inspired by the real world. Runs in your browser." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="c"></canvas>
+
+    <div id="loading" class="overlay">
+      <div class="brand">REAL<span>ROADS</span></div>
+      <div class="bar"><div id="loadbar"></div></div>
+      <div id="loadtext">Loading car…</div>
+    </div>
+
+    <div id="menu" class="overlay hidden">
+      <div class="menu-inner">
+        <header>
+          <div class="brand">REAL<span>ROADS</span></div>
+          <p class="sub">Pick a destination. The road never ends.</p>
+        </header>
+        <div id="catalog" class="catalog"></div>
+        <div class="menu-row">
+          <div class="chips" id="times"></div>
+          <div class="actions">
+            <button id="resume" class="btn ghost hidden">Resume</button>
+            <button id="drive" class="btn primary">Start driving</button>
+          </div>
+        </div>
+        <div class="help">
+          <span><b>W/S</b> or <b>↑/↓</b> drive</span><span><b>A/D</b> steer</span><span><b>Space</b> handbrake</span>
+          <span><b>P</b> autopilot</span><span><b>C</b> camera</span><span><b>T</b> time of day</span><span><b>R</b> reset</span>
+          <span><b>H</b> hide UI</span><span><b>M</b> mute</span><span><b>Q</b> graphics</span><span><b>Esc</b> menu</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="hud" class="hidden">
+      <div class="top-left">
+        <div id="dest-name"></div>
+        <div id="dest-region"></div>
+        <div id="odo"></div>
+      </div>
+      <div class="top-right">
+        <button class="hbtn" id="b-menu" title="Menu (Esc)">Menu</button>
+        <button class="hbtn" id="b-auto" title="Autopilot (P)">Autopilot</button>
+        <button class="hbtn" id="b-cam" title="Camera (C)">Camera</button>
+        <button class="hbtn" id="b-time" title="Time of day (T)">Time</button>
+        <button class="hbtn" id="b-sound" title="Sound (M)">Sound</button>
+        <button class="hbtn" id="b-quality" title="Graphics quality (Q)">High quality</button>
+        <button class="hbtn" id="b-full" title="Fullscreen (F)">Fullscreen</button>
+      </div>
+      <div class="speedo">
+        <div id="speed">0</div>
+        <div id="unit">km/h</div>
+      </div>
+      <div id="toast"></div>
+      <div id="touch" class="touch">
+        <div class="pad left-pad"><button data-t="left">◀</button><button data-t="right">▶</button></div>
+        <div class="pad right-pad"><button data-t="brake">BRAKE</button><button data-t="gas">GAS</button></div>
+      </div>
+    </div>
+    <div id="fade"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

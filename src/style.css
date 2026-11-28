@@ -1,0 +1,67 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1117; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #fff; user-select: none; -webkit-user-select: none; touch-action: none; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+.hidden { display: none !important; }
+.overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; z-index: 10; }
+.brand { font-weight: 800; letter-spacing: 0.35em; font-size: 34px; }
+.brand span { font-weight: 300; opacity: 0.75; margin-left: 0.3em; }
+#loading { background: radial-gradient(circle at 50% 40%, #243447, #0d1117); gap: 22px; }
+.bar { width: 260px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 4px; overflow: hidden; }
+#loadbar { width: 0; height: 100%; background: linear-gradient(90deg, #f6b77a, #ffd9a8); transition: width 0.2s; }
+#loadtext { opacity: 0.7; font-size: 14px; letter-spacing: 0.08em; }
+
+#menu { background: linear-gradient(180deg, rgba(8,12,20,0.55), rgba(8,12,20,0.85)); backdrop-filter: blur(6px); overflow-y: auto; align-items: stretch; justify-content: flex-start; }
+.menu-inner { width: min(1180px, 94vw); margin: 0 auto; padding: 40px 0 30px; display: flex; flex-direction: column; gap: 26px; }
+header { text-align: center; }
+.sub { margin-top: 8px; opacity: 0.75; letter-spacing: 0.05em; }
+.catalog { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.card { position: relative; border-radius: 16px; overflow: hidden; cursor: pointer; aspect-ratio: 4 / 3.1; border: 2px solid rgba(255,255,255,0.08); transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; background: #222; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(0,0,0,0.45); }
+.card.selected { border-color: #ffd9a8; box-shadow: 0 0 0 3px rgba(255,217,168,0.35), 0 14px 30px rgba(0,0,0,0.45); }
+.card .art { position: absolute; inset: 0; }
+.card .art .sun { position: absolute; width: 46px; height: 46px; border-radius: 50%; top: 18%; right: 18%; background: rgba(255,250,235,0.9); box-shadow: 0 0 40px 12px rgba(255,240,210,0.45); }
+.card .art .far, .card .art .near { position: absolute; left: 0; right: 0; bottom: 0; }
+.card .art .far { height: 58%; opacity: 0.75; }
+.card .art .near { height: 34%; }
+.card .art .road { position: absolute; bottom: 0; left: 50%; width: 46%; height: 34%; transform: translateX(-50%); background: #3a3b3e; clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); }
+.card .art .road::after { content: ''; position: absolute; left: 49.6%; width: 0.8%; top: 0; bottom: 0; background: repeating-linear-gradient(#e8b830 0 10px, transparent 10px 18px); }
+.card .info { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 16px; background: linear-gradient(transparent, rgba(0,0,0,0.78)); }
+.card h3 { font-size: 19px; font-weight: 700; }
+.card .region { font-size: 12px; opacity: 0.8; letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+.card p { font-size: 13px; opacity: 0.85; margin-top: 6px; line-height: 1.35; }
+.menu-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { padding: 9px 16px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); cursor: pointer; font-size: 14px; color: #fff; }
+.chip.on { background: #ffd9a8; color: #1b1b1b; border-color: #ffd9a8; font-weight: 600; }
+.actions { display: flex; gap: 10px; }
+.btn { padding: 13px 28px; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; border: none; letter-spacing: 0.04em; }
+.btn.primary { background: linear-gradient(135deg, #ffcf8f, #f6a35c); color: #1b1b1b; }
+.btn.ghost { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+.btn:hover { filter: brightness(1.08); }
+.help { display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: center; font-size: 13px; opacity: 0.7; }
+.help b { background: rgba(255,255,255,0.14); padding: 2px 7px; border-radius: 5px; font-weight: 600; }
+
+#hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
+.top-left { position: absolute; top: 20px; left: 24px; }
+#dest-name { font-size: 22px; font-weight: 700; letter-spacing: 0.04em; }
+#dest-region { font-size: 12px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.1em; }
+#odo { margin-top: 6px; font-size: 13px; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.top-right { position: absolute; top: 18px; right: 18px; display: flex; gap: 6px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end; max-width: 60vw; }
+.hbtn { background: rgba(0,0,0,0.35); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 7px 12px; border-radius: 9px; font-size: 13px; cursor: pointer; backdrop-filter: blur(4px); }
+.hbtn.on { background: rgba(255,217,168,0.9); color: #1b1b1b; }
+.speedo { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); text-align: center; }
+#speed { font-size: 54px; font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
+#unit { font-size: 12px; letter-spacing: 0.2em; opacity: 0.8; text-transform: uppercase; pointer-events: auto; cursor: pointer; }
+#toast { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); padding: 10px 20px; border-radius: 10px; background: rgba(0,0,0,0.45); font-size: 15px; opacity: 0; transition: opacity 0.3s; }
+#toast.show { opacity: 1; }
+#fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 0.4s; z-index: 20; }
+.touch { display: none; }
+@media (pointer: coarse) {
+  .touch { display: flex; position: absolute; bottom: 20px; left: 16px; right: 16px; justify-content: space-between; pointer-events: none; }
+  .pad { display: flex; gap: 12px; pointer-events: auto; }
+  .pad button { width: 74px; height: 74px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.3); background: rgba(0,0,0,0.3); color: #fff; font-size: 18px; font-weight: 700; touch-action: none; }
+  .pad button.active { background: rgba(255,217,168,0.7); color: #111; }
+  .right-pad button { font-size: 12px; }
+  .speedo { bottom: 110px; }
+  .top-right { max-width: 70vw; }
+}
